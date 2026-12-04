@@ -7,13 +7,13 @@ requires-python = ">=3.13"
 license = "GPL-3.0-or-later"
 dependencies = [
     "litestar[jinja,cryptography]>=2.24,<3",
-    "uvicorn>=0.52",
-    "httpx>=0.28",
-    "coolname>=2.2",
-    "cyclopts>=4.0",
-    "python-dotenv>=1.0",
-    "markdown-it-py>=4.2.0",
-    "nh3>=0.3.7",
+    "uvicorn>=0.52,<1",
+    "httpx>=0.28,<1",
+    "coolname>=2.2,<6",
+    "cyclopts>=4.0,<5",
+    "python-dotenv>=1.0,<2",
+    "markdown-it-py>=4.2.0,<5",
+    "nh3>=0.3.7,<0.4",
 ]
 
 [project.scripts]
@@ -24,6 +24,14 @@ dev = [
     "pytest>=8",
     "invoke>=2.2",
 ]
+
+[tool.uv]
+# Only resolve releases at least a week old, matching Renovate's
+# minimumReleaseAge: dependency ranges are open-ended, so without this a
+# lock re-resolve pulls in whatever was published minutes ago (PR #17 picked
+# up a 1-day-old cyclopts major this way). Upper bounds above keep majors
+# out of the grouped "non-major" lock bumps.
+exclude-newer = "7 days"
 
 [build-system]
 requires = ["hatchling"]
