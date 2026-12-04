@@ -11,12 +11,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
 ARG TARGETARCH
 # renovate: datasource=github-releases depName=tailwindlabs/tailwindcss
 ARG TAILWIND_VERSION=v4.3.5
-ARG TAILWIND_SHA256_AMD64=dc61b3ac6b8c9ca874c0cc4c57b2409791a64c5540404ca5f5367360babc313a
-ARG TAILWIND_SHA256_ARM64=55fd0b241214eff3de1e8ee4f22796662f2d2e7a49bcfca7477cfd0bac398195
+ARG TAILWIND_SHA256_AMD64=e47695cee3f0d90623a91f3939b08bdee610eb5ad99340adff9d4145b284d6cc
+ARG TAILWIND_SHA256_ARM64=ffcd0d21dbd7c605dc12743ff0c0b47debc963c86b399674084c1c8f2c96ecad
 # renovate: datasource=github-releases depName=saadeghi/daisyui
 ARG DAISYUI_VERSION=5.8.3
-ARG DAISYUI_SHA256=f5085284bb5622a9bafcda9108a149b063bca73cab5eede5f0f17a5006e02847
-ARG DAISYUI_THEME_SHA256=c915fae9cc53c1a80ce8251cd1edea635c5b3c640c0afdc5269340ec03c687f3
+ARG DAISYUI_SHA256=b1e758e7a719ca213ec51b2ebcc58678dd5b79a845b2853cb8a7426b53680762
+ARG DAISYUI_THEME_SHA256=e3dc6a029c5e98dadb1eb108aa7559dfc6dbe35b0334677093ce044f93e3197c
 WORKDIR /build
 COPY assets ./assets
 # Tailwind scans these for class names (assets/app.css has `@source

@@ -21,13 +21,13 @@
         pkgs:
         pkgs.fetchurl {
           url = "https://github.com/saadeghi/daisyui/releases/download/v${daisyuiVersion}/daisyui.mjs";
-          hash = "sha256-9QhShLtWIqm6/NqRCKFJsGO8pzyrXu3l8PF6UAbgKEc=";
+          hash = "sha256-sedY56cZyiE+xRsuvMWGeN1beahFsoU8uKdCa1NoB2I=";
         };
       daisyuiTheme =
         pkgs:
         pkgs.fetchurl {
           url = "https://github.com/saadeghi/daisyui/releases/download/v${daisyuiVersion}/daisyui-theme.mjs";
-          hash = "sha256-yRX66cxTwagM6CUc0e3qY1xbPGQMCv3FJpNA7APGh/M=";
+          hash = "sha256-49xqApxemNrbHrEIqnVZ38bb41sDNGdwk84ET5PjGXw=";
         };
     in
     {
