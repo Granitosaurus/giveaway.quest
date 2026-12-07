@@ -78,6 +78,7 @@ Environment variables (a `.env` file in the working directory is loaded):
 | `GQ_COMMENTS`   | `1`                     | Show announcement replies as comments; `0` disables        |
 | `GQ_AUTO_ANNOUNCE` | `1`                  | Auto-announce listed giveaways from the site account; `0` = `gq announce` only |
 | `GQ_RATE_LIMIT` | `10`                    | Per-IP POSTs per minute on `/auth/login` and `/new`; `0` disables |
+| `GQ_TRUSTED_PROXIES` | `127.0.0.1`   | Peers whose `X-Forwarded-For` is believed (the tunnel/proxy); compose sets it |
 
 ## Admin CLI
 

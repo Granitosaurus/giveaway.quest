@@ -10,6 +10,8 @@ services:
       # release tag) so the footer/cache-busting query string prove a deploy landed;
       # empty here just falls back to the package version (see config.py).
       GQ_VERSION: ${GQ_VERSION:-}
+      # Only cloudflared, on the network below, may set X-Forwarded-For.
+      GQ_TRUSTED_PROXIES: 10.89.10.0/24
     volumes:
       - ./data:/data
     expose:
@@ -32,3 +34,13 @@ services:
     # error `invoke redeploy --force-recreate app` kept hitting. cloudflared
     # just proxies to app over the network at request time and reconnects
     # fine regardless of start order, so the strict requirement isn't needed.
+
+networks:
+  default:
+    # Every rootless network shares one namespace, where other apps' containers
+    # can reach each other unless their networks are isolated.
+    driver_opts:
+      isolate: "true"
+    ipam:
+      config:
+        - subnet: 10.89.10.0/24

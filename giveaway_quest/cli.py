@@ -42,7 +42,9 @@ def serve(
         reload=reload,
         workers=workers,
         proxy_headers=True,
-        forwarded_allow_ips="*",
+        # Whose X-Forwarded-For to believe: the tunnel/proxy's address or subnet
+        # (docker-compose.yml sets it to the compose network).
+        forwarded_allow_ips=os.environ.get("GQ_TRUSTED_PROXIES", "127.0.0.1"),
         reload_dirs=[str(Path(__file__).parent)] if reload else None,
     )
 
