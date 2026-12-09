@@ -339,7 +339,7 @@ def backup(c):
         remote = os.environ.get("BACKUP_RCLONE_REMOTE")
         if remote:
             dest = shlex.quote(remote)
-            c.run(f"podman unshare rclone copy --immutable data/backups {dest} --quiet")
+            c.run(f"podman unshare rclone copy --immutable --fast-list data/backups {dest} --quiet")
 
 
 DOCKERFILE = ROOT / "Dockerfile"
