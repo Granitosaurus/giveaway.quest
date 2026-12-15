@@ -41,6 +41,8 @@ class Settings:
     # Per-client-IP cap on the expensive/abusable POSTs (login start, create),
     # requests per minute per path. 0 disables (tests).
     rate_limit: int = 10
+    # Drop directory for the operator's traffic stats (see webstats.py); empty = off.
+    stats_dir: str = ""
     # Shown in the footer to confirm a deploy actually replaced the running
     # container. Defaults to the package version; set GQ_VERSION (e.g. to a git
     # short hash) in the image/env to override once git history exists.
@@ -88,6 +90,7 @@ def load_settings() -> Settings:
         comments_enabled=_truthy(os.environ.get("GQ_COMMENTS", "1")),
         auto_announce=_truthy(os.environ.get("GQ_AUTO_ANNOUNCE", "1")),
         rate_limit=int(os.environ.get("GQ_RATE_LIMIT", "10") or 0),
+        stats_dir=os.environ.get("GQ_STATS_DIR", "").strip(),
         version=os.environ.get("GQ_VERSION", "").strip() or __version__,
     )
 
