@@ -81,6 +81,14 @@ def index(
     )
 
 
+TERMS_UPDATED = "2026-12-15"
+
+
+@get("/terms", sync_to_thread=True)
+def terms(request: Request, user: NamedDependency[dict | None]) -> Template:
+    return render(request, "terms.html.jinja", user=user, terms_updated=TERMS_UPDATED)
+
+
 @get("/new", guards=[require_login], sync_to_thread=True)
 def new_form(request: Request, user: NamedDependency[dict]) -> Template:
     return render(
@@ -291,6 +299,7 @@ router = Router(
     path="",
     route_handlers=[
         index,
+        terms,
         new_form,
         create,
         md_preview,

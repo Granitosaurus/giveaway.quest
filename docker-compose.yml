@@ -12,8 +12,12 @@ services:
       GQ_VERSION: ${GQ_VERSION:-}
       # Only cloudflared, on the network below, may set X-Forwarded-For.
       GQ_TRUSTED_PROXIES: 10.89.10.0/24
+      # Operator traffic stats (giveaway_quest/webstats.py): a drop directory outside
+      # $HOME that the host's read-only roost-agent can read.
+      GQ_STATS_DIR: /stats
     volumes:
       - ./data:/data
+      - /var/lib/roost-drop/giveaway.quest:/stats
     expose:
       - "8000"
 

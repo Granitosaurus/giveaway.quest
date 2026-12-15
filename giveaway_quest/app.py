@@ -6,7 +6,7 @@ import asyncio
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import anyio
@@ -21,7 +21,7 @@ from litestar.static_files import create_static_files_router
 from litestar.template.config import TemplateConfig
 from litestar.types import ASGIApp, Message, Receive, Scope, Send
 
-from . import db, services
+from . import db, services, webstats
 from .config import settings
 from .routes import auth, meta, pages
 from .web import current_user, render
@@ -48,14 +48,40 @@ async def background_loop() -> None:
         await asyncio.sleep(LOOP_INTERVAL_SECONDS)
 
 
+def stats_events() -> dict[str, int]:
+    """App-level counts for the operator's dashboard (what users are doing, in aggregate)."""
+    since = db.iso(db.now() - timedelta(hours=24))
+    with db.connect() as conn:
+
+        def count(sql: str, *args: str) -> int:
+            return conn.execute(sql.replace("COUNT(*)", "COUNT(*) AS n"), args).fetchone()["n"]
+
+        return {
+            "users_total": count("SELECT COUNT(*) FROM users"),
+            "users_new_24h": count("SELECT COUNT(*) FROM users WHERE created_at >= ?", since),
+            "logins_24h": count("SELECT COUNT(*) FROM users WHERE last_login_at >= ?", since),
+            "giveaways_total": count("SELECT COUNT(*) FROM giveaways"),
+            "giveaways_new_24h": count(
+                "SELECT COUNT(*) FROM giveaways WHERE created_at >= ?", since
+            ),
+            "entries_24h": count("SELECT COUNT(*) FROM entries WHERE created_at >= ?", since),
+        }
+
+
+stats = webstats.Stats("giveaway.quest", settings.version, events=stats_events)
+
+
 @asynccontextmanager
 async def lifespan(app: Litestar) -> AsyncIterator[None]:
     db.init_db()
-    task = asyncio.create_task(background_loop())
+    tasks = [asyncio.create_task(background_loop())]
+    if settings.stats_dir:
+        tasks.append(asyncio.create_task(webstats.writer(stats, Path(settings.stats_dir))))
     try:
         yield
     finally:
-        task.cancel()
+        for task in tasks:
+            task.cancel()
 
 
 def http_exception_handler(request: Request, exc: HTTPException) -> Response:
@@ -176,7 +202,7 @@ def security_headers_middleware(app: ASGIApp) -> ASGIApp:
 
 
 def create_app() -> Litestar:
-    return Litestar(
+    app = Litestar(
         route_handlers=[
             # Handlers live in Routers on purpose: registering a sync_to_thread handler directly
             # on the app when GET and POST share a path makes Litestar 2.24 wrap it twice.
@@ -201,6 +227,8 @@ def create_app() -> Litestar:
         debug=settings.debug,
         openapi_config=None,  # public site, no API docs
     )
+    webstats.install(app, stats)  # counts everything, including 404s and 429s
+    return app
 
 
 app = create_app()
