@@ -1,0 +1,50 @@
+{% extends "base.html.jinja" %}
+{% block title %}Terms &amp; privacy · {{ site_name }}{% endblock %}
+{% block content %}
+<div class="max-w-3xl mx-auto space-y-8">
+    <section>
+        <h1 class="text-4xl font-bold">Terms &amp; privacy</h1>
+        <p class="mt-1 text-sm text-base-content/60">Last updated {{ terms_updated }}</p>
+        <p class="mt-3 text-base-content/80">
+            {{ site_name }} is a free hobby project. These terms are short on purpose.
+            By logging in or hosting a giveaway you agree to them.
+        </p>
+    </section>
+
+    <section id="terms">
+        <h2 class="text-2xl font-bold">Terms</h2>
+        <ul class="list-disc pl-6 mt-2 space-y-1.5">
+            <li>Hosts are responsible for their giveaways: the prizes, the conditions and
+                actually delivering what was promised. {{ site_name }} only runs the draw.</li>
+            <li>Automation and scraping are welcome (the site is open source and listings are public).
+                Please keep it reasonable; clients that hammer the site may be rate limited or blocked.</li>
+            <li>Giveaways that are illegal, abusive or scams can be hidden, and accounts banned.</li>
+            <li>The site is provided as is, with no guarantees of uptime or that data is kept forever.</li>
+        </ul>
+    </section>
+
+    <section id="privacy">
+        <h2 class="text-2xl font-bold">Privacy</h2>
+        <p class="mt-2 text-base-content/80">What we keep, and for how long:</p>
+        <ul class="list-disc pl-6 mt-2 space-y-1.5">
+            <li><strong>Your Fediverse identity.</strong> When you log in we read your public profile from your
+                server (handle, display name, avatar, account age). We don't keep your access token or read your
+                posts. Giveaways you host and entries you make are stored and are visible to the host.</li>
+            <li><strong>A login cookie.</strong> One signed session cookie to keep you logged in (30 days).
+                No tracking cookies, no analytics scripts, no third-party trackers, no fingerprinting.</li>
+            <li><strong>Server-side traffic statistics.</strong> The server counts requests (which page, status code,
+                response time) to show how the site is used and to notice abuse such as floods of requests.
+                For this it keeps the <strong>IP address of each visitor with a request count for 14 days</strong>,
+                then deletes it. Your browser's User-Agent is only sorted into a rough class
+                (browser, bot, tool) and is not stored. Request counts without IP addresses are kept as plain totals.</li>
+            <li><strong>Hosting.</strong> The site sits behind Cloudflare, which processes requests to deliver them
+                and protect against attacks under its own policy.</li>
+            <li>Nothing is sold or shared, and there is no advertising.</li>
+        </ul>
+        <p class="mt-3 text-base-content/80">
+            To remove your account and its data, or for any question, message
+            <a class="link" href="https://fosstodon.org/@wraptile" rel="noopener">@wraptile</a> on the Fediverse.
+        </p>
+    </section>
+</div>
+{% endblock %}

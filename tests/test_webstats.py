@@ -88,3 +88,9 @@ def test_middleware_records_route_template_and_unmatched():
     after = {r["route"]: r["req"] for r in stats.snapshot()["routes"]}
     assert after.get("/robots.txt", 0) == before.get("/robots.txt", 0) + 1
     assert after.get("unmatched", 0) == before.get("unmatched", 0) + 1
+
+
+def test_terms_page_discloses_ip_retention(client):
+    r = client.get("/terms")
+    assert r.status_code == 200
+    assert "14 days" in r.text and "IP address" in r.text
