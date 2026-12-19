@@ -12,3 +12,4 @@ giveaway_quest/static/app.css
 result
 .direnv
 security-review-*
+*.sqlite3*

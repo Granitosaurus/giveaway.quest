@@ -67,6 +67,7 @@
               pkgs.ruff
               build-css
               pkgs.ty
+              pkgs.cf # Cloudflare CLI (cf), for dashboard changes via CLI
               dev
               invoke
             ];
