@@ -81,7 +81,7 @@ def index(
     )
 
 
-TERMS_UPDATED = "2026-12-15"
+TERMS_UPDATED = "2026-12-23"
 
 
 @get("/terms", sync_to_thread=True)

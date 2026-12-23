@@ -36,7 +36,8 @@
                 response time) to show how the site is used and to notice abuse such as floods of requests.
                 For this it keeps the <strong>IP address of each visitor with a request count for 14 days</strong>,
                 then deletes it. Your browser's User-Agent is only sorted into a rough class
-                (browser, bot, tool) and is not stored. Request counts without IP addresses are kept as plain totals.</li>
+                (browser, bot, tool) and is not stored. If it is a bot or tool that names itself
+                (like "AhrefsBot"), that name is kept with the count. Request counts without IP addresses are kept as plain totals.</li>
             <li><strong>Hosting.</strong> The site sits behind Cloudflare, which processes requests to deliver them
                 and protect against attacks under its own policy.</li>
             <li>Nothing is sold or shared, and there is no advertising.</li>

@@ -15,8 +15,10 @@ What is recorded, and what is deliberately not:
   to spot extreme clients; the dashboard keeps them 14 days, then deletes them;
 * distinct IPs per UTC day (a number, the set itself is never written);
 * the User-Agent is only matched against a few patterns to get a class
-  (browser / bot / tool / empty) and then dropped. It is never stored, and it is
-  never mixed into an identifier. No cookies, no fingerprinting, no request bodies.
+  (browser / bot / tool / empty) and, for bots and tools only, the one word that
+  names them ("AhrefsBot"), then dropped. The string itself is never stored, nothing
+  is kept from a browser's, and it is never mixed into an identifier. No cookies, no
+  fingerprinting, no request bodies.
 
 Automation is allowed on this site; the point is to notice extremes, not to block.
 """
@@ -55,8 +57,28 @@ _TOOL = re.compile(
 _BOT = re.compile(r"bot|crawl|spider|slurp|fetch|archive|monitor|check|preview|scan", re.I)
 
 
+# One whole word of a bot's or tool's User-Agent that says what it is. Words that are part of a
+# URL, domain or email are skipped, as are overlong ones.
+_NAME = re.compile(r"(?<![\w.@/:+-])[A-Za-z][\w-]{1,39}(?![\w.@:-])", re.ASCII)
+_GENERIC = {"bot", "robot", "crawler", "spider", "crawl", "fetch", "fetcher", "monitor", "preview"}
+
+
+def bot_name(user_agent: str) -> str:
+    """The name a bot or tool gives itself ("AhrefsBot", "curl"), or "". Self-reported, so it can
+    be faked. Always "" for browsers."""
+    if ua_class(user_agent) not in ("bot", "tool"):
+        return ""
+    for word in _NAME.findall(user_agent):
+        # CUBOT is a phone brand: that would be a person's device, not a bot.
+        if word.lower() in _GENERIC or word.lower().startswith("cubot"):
+            continue
+        if _BOT.search(word) or _TOOL.search(word) or word.lower() == "java":
+            return word
+    return ""
+
+
 def ua_class(user_agent: str) -> str:
-    """browser | bot | tool | empty. The only thing the User-Agent is used for."""
+    """browser | bot | tool | empty."""
     if not user_agent.strip():
         return "empty"
     if _BOT.search(user_agent):
@@ -132,6 +154,8 @@ class Stats:
             c["s4"] += status // 100 == 4
             c["s429"] += status == 429
             c["s5"] += status // 100 == 5
+            if automated and c["class"] == klass and (name := bot_name(user_agent)):
+                c["bot"] = name
         for old in [h for h in self.clients if h < hour - 3600]:
             del self.clients[old]
 

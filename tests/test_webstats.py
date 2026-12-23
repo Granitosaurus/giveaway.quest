@@ -27,6 +27,33 @@ def test_ua_classes():
     assert webstats.ua_class("Mozilla/5.0 (compatible; Googlebot/2.1)") == "bot"
 
 
+def test_bot_name_is_one_word_and_never_from_a_browser():
+    for ua, name in {
+        "Mozilla/5.0 (compatible; AhrefsBot/7.0; +http://ahrefs.com/robot/)": "AhrefsBot",
+        "Mozilla/5.0 (compatible; MJ12bot/v1.4.8; http://mj12bot.com/)": "MJ12bot",
+        "python-requests/2.32": "python-requests",
+        "curl/8.5": "curl",
+        "Java/17.0.1": "Java",
+        "Mozilla/5.0 (compatible; bot; me.bot@example.com; https://example.com/bot.html)": "",
+        "x" * 60 + "bot/1.0": "",
+        "Mozilla/5.0 (Linux; Android 9; CUBOT_X19) Chrome/120": "",
+        "Mozilla/5.0 (X11; Linux) Firefox/120": "",
+        "": "",
+    }.items():
+        assert webstats.bot_name(ua) == name, ua
+
+
+def test_bot_name_is_reported_per_client():
+    s = make()
+    s.record("1.1.1.1", "/", 200, 5, "Mozilla/5.0 (compatible; AhrefsBot/7.0)")
+    s.record("2.2.2.2", "/", 200, 5, "Mozilla/5.0 Firefox/120")
+    s.record("2.2.2.2", "/", 200, 5, "curl/8.5")  # same address as a browser: left unnamed
+    assert {c["ip"]: c.get("bot") for c in s.snapshot()["clients"]} == {
+        "1.1.1.1": "AhrefsBot",
+        "2.2.2.2": None,
+    }
+
+
 def test_counts_statuses_and_clients():
     s = make()
     s.record("1.1.1.1", "/g/{slug}", 200, 20, "Firefox")
